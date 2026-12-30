@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LUNA vs LUNC · Split Dashboard</title>
+  <meta name="description" content="Visual comparison of LUNA (Terra, phoenix-1) and LUNC (Terra Classic, columbus-5): prices, market caps, supply, staking, validators and governance. Separate chains that do not redeem each other." />
+  <meta name="theme-color" content="#050505" />
+  <link rel="apple-touch-icon" href="assets/octopus.png" />
+  <link rel="icon" href="assets/favicon.svg?v=f559323eb6" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=f559323eb6" />
+  <link rel="stylesheet" href="css/deepstate.css?v=f559323eb6" />
+  <link rel="stylesheet" href="css/split.css?v=f559323eb6" />
+  <script src="js/embed.js?v=f559323eb6"></script>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#overview">
+        <img class="brand-oct" src="assets/octopus.svg?v=f559323eb6" alt="" width="50" height="44" />
+        <span class="brand-text"><b>LUNA vs LUNC</b><small>DeepState · Split dashboard</small></span>
+      </a>
+      <div class="top-status" id="topStatus"><span class="live-dot"></span><span id="topStatusText">Loading…</span></div>
+    </div>
+  </header>
+
+  <nav class="tabbar" id="tabbar" aria-label="Sections">
+    <div class="wrap tabbar-inner" id="tabbarInner">
+      <a href="#overview" data-tab="overview">Overview</a>
+      <a href="#prices" data-tab="prices">Prices</a>
+      <a href="#supply" data-tab="supply">Supply &amp; Stake</a>
+      <a href="#chains" data-tab="chains">Chains</a>
+      <a href="#validators" data-tab="validators">Validators</a>
+      <a href="#governance" data-tab="governance">Governance</a>
+    </div>
+  </nav>
+
+  <main class="wrap" id="main">
+    <div id="banner" class="banner" hidden></div>
+    <section class="tab" id="tab-overview" data-tab="overview"></section>
+    <section class="tab" id="tab-prices" data-tab="prices" hidden></section>
+    <section class="tab" id="tab-supply" data-tab="supply" hidden></section>
+    <section class="tab" id="tab-chains" data-tab="chains" hidden></section>
+    <section class="tab" id="tab-validators" data-tab="validators" hidden></section>
+    <section class="tab" id="tab-governance" data-tab="governance" hidden></section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div id="footerSources"></div>
+      <div id="footerUpdated"></div>
+      <div class="muted">Read-only · no wallet · times in UTC · LUNC (columbus-5) and LUNA (phoenix-1) are separate chains and do not redeem each other</div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js" defer></script>
+  <script src="config.js?v=f559323eb6" defer></script>
+  <script src="js/format.js?v=f559323eb6" defer></script>
+  <script src="js/lcd.js?v=f559323eb6" defer></script>
+  <script src="js/data.js?v=f559323eb6" defer></script>
+  <script src="js/charts.js?v=f559323eb6" defer></script>
+  <script src="js/views.js?v=f559323eb6" defer></script>
+  <script src="js/app.js?v=f559323eb6" defer></script>
+</body>
+</html>

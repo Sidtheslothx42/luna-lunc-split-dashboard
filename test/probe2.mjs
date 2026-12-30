@@ -1,0 +1,10 @@
+import { chromium } from "/workspace/terra-governance-tracker/test/tools/node_modules/playwright/index.mjs";
+const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const p = await browser.newPage();
+p.on("console", (m) => console.log("console", m.type(), m.text()));
+p.on("pageerror", (e) => console.log("pageerror", e.message));
+await p.goto("http://127.0.0.1:8893/#overview", { waitUntil: "networkidle" });
+await p.waitForTimeout(2000);
+console.log(await p.evaluate(async () => { try { const c = SP_LCD.client("luna"); const j = await c.get("/cosmos/staking/v1beta1/pool"); return JSON.stringify(j); } catch (e) { return "ERR " + e.message + " " + e.stack; } }));
+console.log(await p.evaluate(async () => { try { const v = await SP_LCD.client("luna").pages("/cosmos/staking/v1beta1/validators?status=BOND_STATUS_BONDED", "validators", 200); return "vals " + v.length; } catch (e) { return "ERR " + e.message; } }));
+await browser.close();

@@ -1,0 +1,11 @@
+import { chromium } from "/workspace/terra-governance-tracker/test/tools/node_modules/playwright/index.mjs";
+const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome" });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true });
+const p = await ctx.newPage();
+p.on("response", (r) => { if (r.status() >= 400) console.log("HTTP", r.status(), r.url()); });
+p.on("requestfailed", (r) => console.log("FAIL", r.url(), r.failure() && r.failure().errorText));
+await p.goto("http://127.0.0.1:8893/#overview", { waitUntil: "networkidle" });
+await p.waitForTimeout(3000);
+console.log(await p.evaluate(() => JSON.stringify({ live: SP_DATA.S.live, errors: SP_DATA.S.errors })));
+console.log(await p.evaluate(() => { const out = []; document.querySelectorAll("body *").forEach((el) => { const r = el.getBoundingClientRect(); if (r.right > 391 && r.width > 0) out.push(el.tagName + "." + el.className + " right=" + Math.round(r.right) + " w=" + Math.round(r.width)); }); return out.slice(0, 20).join("\n"); }));
+await browser.close();
