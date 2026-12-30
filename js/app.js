@@ -3,7 +3,7 @@
   "use strict";
   const F = root.SP_FMT;
   const CFG = root.SP_CONFIG;
-  const TABS = ["overview", "prices", "supply", "chains", "validators", "governance"];
+  const TABS = ["overview", "splitscore", "prices", "headtohead", "supply", "chains", "validators", "governance", "moves"];
   const state = { tab: "overview" };
 
   function tabFromHash() {
@@ -55,13 +55,14 @@
 
     const src = document.getElementById("footerSources");
     const px = S.prices ? S.prices.source : "—";
-    src.innerHTML = 'Sources: phoenix-1 and columbus-5 LCDs · prices ' + F.esc(px) + ' · price history CoinGecko (via DefiLlama) · TVL DefiLlama · exchanges · <a href="' + CFG.govTracker + '">Terra Governance Tracker</a>';
+    src.innerHTML = 'Sources: phoenix-1 and columbus-5 LCDs · prices ' + F.esc(px) + ' · price history CoinGecko (via DefiLlama) · TVL and DEX volume DefiLlama · community pools on-chain · LUNC burns Terra Classic dashboard · transactions from block headers · exchanges · <a href="' + CFG.govTracker + '">Terra Governance Tracker</a>';
     document.getElementById("footerUpdated").textContent = "Last updated " + F.utc(S.loadedAt || S.snapshotAt, { seconds: true }) + (S.snapshotAt ? " · snapshot " + F.utc(S.snapshotAt) : "");
   }
 
   async function refresh() {
     await root.SP_DATA.refreshLive();
     render();
+    if (root.SP_ALERTS) { try { root.SP_ALERTS.check(); } catch (e) { console.error(e); } }
   }
 
   async function init() {

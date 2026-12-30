@@ -31,6 +31,19 @@ jobs:
           node-version: 24
       - name: Build data/snapshot.json, data/history.json and data/metrics.json
         run: node scripts/build-data.mjs
+      - name: Build data/extra.json (split baseline, community pools, DeFi, burns, activity)
+        run: node scripts/build-extra.mjs
+        continue-on-error: true
+      - name: Install Playwright for the daily card
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Render daily share card
+        continue-on-error: true
+        run: |
+          python3 -m http.server 8894 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
+          sleep 2
+          node scripts/render-card.mjs http://127.0.0.1:8894/
       - name: Stamp automatic cache-bust version
         run: node scripts/stamp-version.mjs
       - name: Commit if changed

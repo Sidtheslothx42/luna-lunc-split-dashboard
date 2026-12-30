@@ -21,12 +21,13 @@
   }
 
   async function loadStatic() {
-    const [snap, hist, met] = await Promise.all([
+    const [snap, hist, met, extra] = await Promise.all([
       json("data/snapshot.json").catch((e) => { S.errors.push("snapshot: " + e.message); return null; }),
       json("data/history.json").catch((e) => { S.errors.push("history: " + e.message); return null; }),
-      json("data/metrics.json").catch(() => null)
+      json("data/metrics.json").catch(() => null),
+      json("data/extra.json").catch((e) => { S.errors.push("extra: " + e.message); return null; })
     ]);
-    S.snapshot = snap; S.history = hist; S.metrics = met;
+    S.snapshot = snap; S.history = hist; S.metrics = met; S.extra = extra;
     if (snap) {
       S.snapshotAt = snap.generatedAt;
       for (const c of ["luna", "lunc"]) if (!S.chains[c]) S.chains[c] = snap.chains[c];

@@ -169,7 +169,16 @@
         card("Market-cap mix", capMix()) +
         card("Staking vs 67% goal", stakeGoals()) +
         card("Governance", govMini(gov), '<a class="small" href="' + CFG.govTracker + '">Tracker ↗</a>') +
-      "</div>";
+      "</div>" +
+      (root.SP_MORE ? '<div class="mt">' + root.SP_MORE.scoreboard() + "</div>" +
+        '<div class="grid-2 mt">' + root.SP_MORE.overviewMoves() + card("Head-to-head snapshot", h2hMini(), '<a class="small" href="#headtohead">Full head to head →</a>') + "</div>" +
+        '<div class="mt">' + root.SP_SHARE.panelHtml() + "</div>" : "");
+  }
+
+  function h2hMini() {
+    const rows = root.SP_MORE ? null : null;
+    return (root.SP_MORE && root.SP_MORE.whoLeadsMini ? root.SP_MORE.whoLeadsMini() : "") + '<div class="muted small">Community pool, TVL, DEX volume, activity, validators and the "who leads" scoreboard.</div>' +
+      '<div class="detail-links"><a href="https://sidtheslothx42.github.io/terra-luna-dashboard/">LUNA dashboard ↗</a><a href="https://sidtheslothx42.github.io/terra-classic-dashboard/">Classic dashboard ↗</a></div>';
   }
 
   function capMix() {
@@ -277,7 +286,8 @@
         card("Circulating supply · 1 year", '<div class="chart-box"><canvas id="circChart"></canvas></div><div class="muted small">CoinGecko market cap ÷ price, indexed to 100 at the start. LUNC left axis, LUNA right axis.</div>') + "</div>" +
       '<div class="grid-2 mt">' + card("Staking ratio over time", '<div class="chart-box"><canvas id="stakeChart"></canvas></div><div class="muted small" id="stakeNote"></div>', "bonded ÷ supply") +
         card("Bonded tokens", '<div class="chart-box"><canvas id="bondedChart"></canvas></div><div class="muted small">LUNC left axis, LUNA right axis.</div>') + "</div>" +
-      '<div class="grid-3 mt">' + card("Inflation & burn", inflationCard()) + card("Staking yield", aprCard()) + card("Community pool", poolCard()) + "</div>";
+      '<div class="grid-3 mt">' + card("Inflation & burn", inflationCard()) + card("Staking yield", aprCard()) + card("Community pool", poolCard()) + "</div>" +
+      (root.SP_MORE ? '<div class="mt">' + root.SP_MORE.supplyRace() + "</div>" : "");
   }
 
   function supplyBars(c) {
@@ -416,12 +426,17 @@
 
   // ---------- render ----------
   const RENDER = { overview, prices, supply, chains, validators, governance };
+  if (root.SP_MORE) { RENDER.splitscore = root.SP_MORE.splitscore; RENDER.headtohead = root.SP_MORE.headtohead; RENDER.moves = root.SP_MORE.moves; }
 
   function render(tab) {
     const el = document.getElementById("tab-" + tab);
     if (!el) return;
     el.innerHTML = RENDER[tab]();
     drawCharts(tab);
+    if (root.SP_MORE) { try { root.SP_MORE.draw(tab); } catch (e) { console.error(e); } }
+    if (tab === "moves" && root.SP_ALERTS) root.SP_ALERTS.render();
+    if (tab === "overview" && root.SP_SHARE) root.SP_SHARE.refreshCanvas().catch((e) => console.error(e));
+    if (root.SP_EMBED && root.SP_EMBED.refresh) root.SP_EMBED.refresh();
   }
 
   function pts(rows, di, vi) { return rows.filter((r) => r[vi] != null && r[vi] > 0).map((r) => ({ x: C.dayMs(r[di]), y: r[vi] })); }
@@ -552,6 +567,10 @@
     }
   });
   function rerenderActive() { if (root.SP_APP) root.SP_APP.render(); }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest('[data-seg="rs.log"] button');
+    if (b && root.SP_MORE) { root.SP_MORE.ui.rs.log = b.dataset.val; rerenderActive(); }
+  });
 
   root.SP_VIEWS = { render, ui };
 })(typeof window !== "undefined" ? window : this);

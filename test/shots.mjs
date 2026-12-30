@@ -5,8 +5,8 @@ const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome"
 const report = [];
 for (const width of [1440, 390]) {
   for (const embed of [false, true]) {
-    for (const tab of ["overview", "prices", "supply", "chains", "validators", "governance"]) {
-      if (embed && !["overview", "prices"].includes(tab)) continue;
+    for (const tab of (process.env.TABS ? process.env.TABS.split(",") : ["overview", "splitscore", "prices", "headtohead", "supply", "chains", "validators", "governance", "moves"])) {
+      if (embed && !["overview", "headtohead", "splitscore"].includes(tab)) continue;
       const ctx = await browser.newContext({ viewport: { width, height: width < 600 ? 844 : 1000 }, isMobile: width < 600, hasTouch: width < 600 });
       const p = await ctx.newPage();
       const errors = [];
