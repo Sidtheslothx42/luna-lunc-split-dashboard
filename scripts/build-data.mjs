@@ -183,12 +183,12 @@ async function prices() {
 
 // ---------- exchanges ----------
 const EXCHANGES = [
-  { name: "Binance", luna: "https://api.binance.com/api/v3/ticker/price?symbol=LUNAUSDT", lunc: "https://api.binance.com/api/v3/ticker/price?symbol=LUNCUSDT", get: (j) => Number(j.price) },
+  { name: "Binance", luna: ["https://data-api.binance.vision/api/v3/ticker/price?symbol=LUNAUSDT", "https://api.binance.com/api/v3/ticker/price?symbol=LUNAUSDT"], lunc: ["https://data-api.binance.vision/api/v3/ticker/price?symbol=LUNCUSDT", "https://api.binance.com/api/v3/ticker/price?symbol=LUNCUSDT"], get: (j) => Number(j.price) },
   { name: "Gate", luna: "https://api.gateio.ws/api/v4/spot/tickers?currency_pair=LUNA_USDT", lunc: "https://api.gateio.ws/api/v4/spot/tickers?currency_pair=LUNC_USDT", get: (j) => Number(j[0].last) },
   { name: "MEXC", luna: "https://api.mexc.com/api/v3/ticker/price?symbol=LUNAUSDT", lunc: "https://api.mexc.com/api/v3/ticker/price?symbol=LUNCUSDT", get: (j) => Number(j.price) },
   { name: "Bitget", luna: "https://api.bitget.com/api/v2/spot/market/tickers?symbol=LUNAUSDT", lunc: "https://api.bitget.com/api/v2/spot/market/tickers?symbol=LUNCUSDT", get: (j) => Number(j.data[0].lastPr) },
   { name: "KuCoin", luna: "https://api.kucoin.com/api/v1/market/orderbook/level1?symbol=LUNA-USDT", lunc: "https://api.kucoin.com/api/v1/market/orderbook/level1?symbol=LUNC-USDT", get: (j) => Number(j.data.price) },
-  { name: "OKX", luna: "https://www.okx.com/api/v5/market/ticker?instId=LUNA-USDT", lunc: "https://www.okx.com/api/v5/market/ticker?instId=LUNC-USDT", get: (j) => Number(j.data[0].last) },
+  { name: "OKX", luna: "https://www.okx.com/api/v5/market/ticker?instId=LUNA-USDT", lunc: null, get: (j) => Number(j.data[0].last) },
   { name: "HTX", luna: "https://api.huobi.pro/market/detail/merged?symbol=lunausdt", lunc: "https://api.huobi.pro/market/detail/merged?symbol=luncusdt", get: (j) => Number(j.tick.close) },
   { name: "Bybit", luna: "https://api.bybit.com/v5/market/tickers?category=spot&symbol=LUNAUSDT", lunc: "https://api.bybit.com/v5/market/tickers?category=spot&symbol=LUNCUSDT", get: (j) => Number(j.result.list[0].lastPrice) }
 ];
@@ -196,8 +196,13 @@ async function exchanges() {
   const out = { at: iso(Date.now()), luna: [], lunc: [] };
   await Promise.all(EXCHANGES.map(async (ex) => {
     for (const c of ["luna", "lunc"]) {
+      if (!ex[c]) continue;
       try {
-        const p = ex.get(await getJson(ex[c], { tries: 2, timeoutMs: 15000 }));
+        const urls = [].concat(ex[c]);
+        let j = null, err = null;
+        for (const u of urls) { try { j = await getJson(u, { tries: 2, timeoutMs: 15000 }); break; } catch (e) { err = e; } }
+        if (!j) throw err;
+        const p = ex.get(j);
         if (p > 0 && isFinite(p)) out[c].push({ name: ex.name, price: p });
       } catch (e) { warn("exchange", ex.name, c, e.message); }
     }
